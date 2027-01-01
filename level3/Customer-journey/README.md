@@ -32,3 +32,6 @@
 
 # Done with Assignment ?
 > Create a pull request to master branch and inform us
+
+
+Requires Java 17. Uses Spring Boot-managed security and dependencies, rather than the legacy Spring Cloud Security/Sleuth starters. Configure SPRING_SECURITY_USER_PASSWORD securely; the application otherwise generates a development password. Use HTTPS and CSRF protection for mutations. Configure modern Micrometer tracing separately if required.
