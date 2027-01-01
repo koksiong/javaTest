@@ -1,7 +1,7 @@
 package com.java.dao;
 
 import com.java.exception.IllegalCustomerArgumentException;
-import io.micrometer.core.instrument.util.StringUtils;
+import org.springframework.util.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -33,7 +33,7 @@ public class CustomerRepoService {
 	}
 
 	public List<Customer> findCustomersByLastName(String lastName) {
-		if (StringUtils.isBlank(lastName)) {
+		if (!StringUtils.hasText(lastName)) {
 			throw new IllegalCustomerArgumentException("lastName is blank");
 		}
 		return customerRepository.findByLastName(lastName);

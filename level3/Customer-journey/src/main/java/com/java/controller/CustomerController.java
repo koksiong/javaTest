@@ -9,8 +9,8 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.ConstraintViolationException;
-import javax.validation.constraints.NotBlank;
+import jakarta.validation.ConstraintViolationException;
+import jakarta.validation.constraints.NotBlank;
 import java.util.List;
 
 @Slf4j
@@ -32,30 +32,30 @@ public class CustomerController {
 			log.info("no customer was found with ID {}", pId);
 			return ResponseEntity.noContent().build();
 		}
-		log.info("Customer was found : {}", customer.toString());
+
 		return ResponseEntity.ok(customer);
 	}
 
 	@GetMapping(value = "/lastName/{lastName}")
 	@ResponseBody
 	public ResponseEntity<List<Customer>> getCustomerByLastName(@PathVariable("lastName") @NotBlank String lastName) {
-		log.info("getCustomer by lastName: {}", lastName);
+
 
 		List<Customer> customers = customerRepoService.findCustomersByLastName(lastName);
 		if (CollectionUtils.isEmpty(customers)) {
-			log.info("no customer was found with lastName {}", lastName);
+
 			return ResponseEntity.noContent().build();
 		}
-		log.info("Customer was found : {}", customers.toString());
+
 		return ResponseEntity.ok(customers);
 	}
 
 	@PostMapping("/")
 	@ResponseBody
 	public ResponseEntity<Customer> createCustomer(@RequestBody Customer newCustomer) {
-		log.info("createCustomer with : {}", newCustomer);
+
 		Customer customer = customerRepoService.createCustomerByFirstLastName(newCustomer.getFirstName(), newCustomer.getLastName());
-		log.info("Customer was created : {}", customer.toString());
+
 
 		return ResponseEntity.ok(customer);
 	}
@@ -83,7 +83,7 @@ public class CustomerController {
 
 	@ExceptionHandler({ConstraintViolationException.class, NumberFormatException.class})
 	ResponseEntity<String> handleConstraintViolationException(Exception e) {
-		return ResponseEntity.badRequest().body("Not valid due to validation error: " + e.getMessage());
+		return ResponseEntity.badRequest().body("Invalid customer request");
 	}
 
 }
