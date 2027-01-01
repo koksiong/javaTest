@@ -19,6 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -40,6 +41,13 @@ public class CustomerControllerTest {
                 .webAppContextSetup(context)
                 .apply(SecurityMockMvcConfigurers.springSecurity())
                 .build();
+    }
+
+    @WithMockUser(username=USER)
+    @Test
+    public void rejectsMutationWithoutCsrfToken() throws Exception {
+        mvc.perform(delete("/1/customer/4"))
+                .andExpect(status().isForbidden());
     }
 
     @Test
@@ -79,7 +87,7 @@ public class CustomerControllerTest {
         mvc.perform(get("/1/customer/lastName/" + lastName))
                 .andExpect(status().isNoContent());
 
-        mvc.perform(post("/1/customer/").contentType(APPLICATION_JSON_UTF8)
+        mvc.perform(post("/1/customer/").with(csrf()).contentType(APPLICATION_JSON_UTF8)
                 .content(asJsonString(new Customer(firstName, lastName)))
                 .accept(MediaType.APPLICATION_JSON))
             .andDo(print())
@@ -98,7 +106,7 @@ public class CustomerControllerTest {
         mvc.perform(get("/1/customer/lastName/" + lastName))
                 .andExpect(status().isNoContent());
 
-        mvc.perform(put("/1/customer/").contentType(APPLICATION_JSON_UTF8)
+        mvc.perform(put("/1/customer/").with(csrf()).contentType(APPLICATION_JSON_UTF8)
                 .content(asJsonString(new Customer(firstName, lastName)))
                 .accept(MediaType.APPLICATION_JSON))
                 .andDo(print())
@@ -112,7 +120,7 @@ public class CustomerControllerTest {
     public void testWithDeleteNonExistingUser() throws Exception {
         mvc.perform(get("/1/customer/400"))
                 .andExpect(status().isNoContent());
-        mvc.perform(delete("/1/customer/400"))
+        mvc.perform(delete("/1/customer/400").with(csrf()))
                 .andExpect(status().isNoContent());
     }
 
@@ -122,7 +130,7 @@ public class CustomerControllerTest {
         mvc.perform(get("/1/customer/4"))
                 .andExpect(content().json("{\"id\":4,\"firstName\":\"Adam\",\"lastName\":\"Smith\"}"))
                 .andExpect(status().isOk());
-        mvc.perform(delete("/1/customer/4"))
+        mvc.perform(delete("/1/customer/4").with(csrf()))
                 .andExpect(status().isOk());
         mvc.perform(get("/1/customer/4"))
                 .andExpect(status().isNoContent());
